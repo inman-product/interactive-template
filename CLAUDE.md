@@ -48,6 +48,8 @@ Only add a library when the task genuinely requires it. Load from CDN — never 
 | Complex data viz / choropleths | D3.js | `https://cdn.jsdelivr.net/npm/d3@7` |
 | Geographic data (with D3) | TopoJSON | `https://cdn.jsdelivr.net/npm/topojson-client@3` |
 | Searchable dropdowns | Choices.js | `https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js` + `choices.min.css` |
+| CSV parsing | Papa Parse | `https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js` |
+| Responsive iframe embedding | Frames | `https://unpkg.com/@newswire/frames@1.0.0/dist/frames.umd.js` |
 | Scrollytelling | None — use the browser's `IntersectionObserver` API |
 
 ### Starter HTML structure
@@ -60,7 +62,7 @@ Every interactive should start with this boilerplate:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>[Interactive Title] — Inman</title>
-  <!-- CDN libraries go here (see table above) -->
+  <!-- CDN libraries go here (see table above) — always use the defer attribute -->
   <style>
     :root {
       --inman-blue: #0a84ff;
@@ -98,21 +100,26 @@ Every interactive should start with this boilerplate:
     <p class="subtitle">Source: Your Data Source | Last updated: Month Year</p>
     <!-- Interactive content here -->
   </main>
+  <script defer src="https://unpkg.com/@newswire/frames@1.0.0/dist/frames.umd.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function() { newswireFrames.initFrame(); });</script>
 </body>
 </html>
 ```
+
+The Frames snippet at the bottom enables automatic iframe height resizing when the interactive is embedded. Include it in every interactive — it's ~1KB and does nothing if the parent page isn't listening.
 
 ## Development workflow
 Follow these phases in order. Do not skip ahead to writing code.
 
 ### 1. Clarify
-Before building anything, make sure you understand:
+Before building anything, you must know all of the following:
 - What the interactive shows and who it's for
 - What data is available and in what format
+- Whether the data will need to be updated after launch (if so, it must go in a separate file — see "Data handling" below)
 - Whether it's a chart, map, table, calculator, or narrative/scrollytelling piece
 - Any specific design requirements beyond the defaults in the design system
 
-If anything is ambiguous, ask. A wrong assumption caught now saves a rewrite later.
+If the user's prompt already covers these, move on. If anything is unclear or missing, ask — but ask **one question at a time**, because answers often depend on each other. Do not present a list of questions all at once. Keep asking until you have enough to proceed confidently.
 
 ### 2. Propose
 Describe your planned approach before writing code:
@@ -159,6 +166,7 @@ Report what you checked and any issues found. If something doesn't match the spe
 - Never use `<div onclick>` — use `<button>` for interactive elements
 - Set `lang="en"` on `<html>`
 - Include `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
+- Load external scripts with the `defer` attribute so the page renders before scripts execute
 
 ### JavaScript
 - Use `const` and `let`, never `var`
@@ -167,8 +175,21 @@ Report what you checked and any issues found. If something doesn't match the spe
 ### File organization
 - A single `index.html` is fine for interactives under ~500 lines
 - If the file grows beyond that, split into `index.html`, `styles.css`, and `script.js`
-- Keep data separate from code: datasets with more than ~50 rows should be in a `data/` directory as `.json` or `.csv`, loaded via `fetch()`
 - Never commit `.DS_Store`, `.env`, or editor config files
+
+### Data handling
+It is generally preferable not to hardcode datasets into code — it makes data updates risky and diffs unreadable.
+
+- **Under ~20 rows of simple data** (a few chart labels, a short list): inline is acceptable
+- **Everything else:** put data in a `data/` directory as a separate file, loaded via `fetch()`
+- **Prefer CSV for tabular data.** Editors can open, review, and update CSVs in Google Sheets or Excel without touching code. Use Papa Parse to parse:
+  ```js
+  const response = await fetch('data/brokerages.csv');
+  const text = await response.text();
+  const { data } = Papa.parse(text, { header: true, dynamicTyping: true });
+  ```
+- **Use JSON** when the data is nested or hierarchical (e.g., GeoJSON, tree structures)
+- **Use descriptive column names** in CSV files (`company_name`, `transaction_volume`, `year`) — never abbreviate to `n`, `tv`, `y`
 
 ## Accessibility
 These are requirements, not suggestions:

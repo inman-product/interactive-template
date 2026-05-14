@@ -132,6 +132,15 @@ If your project has the standard `CLAUDE.md` in place, Claude Code will automati
 - **Review the data.** Claude Code doesn't know if the numbers are right. Verify data accuracy yourself.
 - **Don't over-engineer.** If Claude Code suggests adding React, a build system, or a component framework, push back. Vanilla HTML/CSS/JS is almost always sufficient for editorial interactives.
 
+### Without Claude Code
+If you need to add or update files without Claude Code, you can do it directly on GitHub:
+1. Navigate to your repo on github.com
+2. Click **Add file → Upload files**
+3. Drag your HTML file (and any data files) into the upload area
+4. Click **Commit changes**
+
+This works, but you won't get the automatic brand enforcement, accessibility checks, or design system compliance that Claude Code provides.
+
 ---
 
 ## 4. Building the Interactive
@@ -178,16 +187,18 @@ Accessibility is inconsistent across existing interactives — some have strong 
 ### GitHub Pages
 GitHub Pages is the default deployment target for all Inman interactives.
 
-**To enable:**
-1. Go to your repo on GitHub → Settings → Pages
-2. Under "Source," select the `main` branch and `/ (root)` folder
-3. Click Save
+**You need to enable Pages once per new repo.** GitHub's template feature copies files but not settings, so each repo you create from the template needs this one-time setup:
 
-Your interactive will be live at:
+1. Go to your repo on GitHub → **Settings** → **Pages**
+2. Under "Build and deployment," set Source to **Deploy from a branch**
+3. Select the **main** branch and **/ (root)** folder
+4. Click **Save**
+
+Your interactive will be live within a minute or two at:
 - **Standalone repo:** `https://inman-product.github.io/your-repo-name/`
 - **Workbench repo:** `https://inman-product.github.io/your-workbench/project-folder/`
 
-**Every push to `main` automatically redeploys.** There is no separate deploy step. You only need to enable Pages once per repo — for a workbench repo, all subdirectories are served automatically.
+After that, **every push to `main` automatically redeploys.** There is no separate deploy step. For a workbench repo, all subdirectories are served automatically.
 
 ### Visibility
 - **Public repos** are required for GitHub Pages on the free plan. This is fine for published interactives — they're meant to be seen.
@@ -198,9 +209,36 @@ Your interactive will be live at:
 
 ---
 
-## 6. Embedding in Articles
+## 6. Embedding in WordPress
 
-### Basic iframe embed
+Your interactive lives on GitHub Pages. To display it inside an Inman article, you embed it in WordPress so it loads inside the article page.
+
+Every interactive built with this template includes a small script ([Frames](https://github.com/rdmurphy/frames), ~1KB) that automatically communicates its height to the parent page. This means the embed can resize itself to fit its content — no more guessing a `height` value.
+
+### Auto-resizing embed (recommended)
+
+If the Frames parent script is loaded in your WordPress theme (a one-time setup — see below), embedding is a single line. In the classic editor, switch to the **Text** tab and paste:
+
+```html
+<div data-frame-src="https://inman-product.github.io/your-repo-name/" data-frame-attribute-title="Description of the interactive"></div>
+```
+
+That's it. The iframe is created automatically, and its height adjusts to fit the content. No `height` value to guess.
+
+Replace `your-repo-name` with your actual repo name. For a workbench repo, include the subdirectory: `your-workbench/project-folder/`. Always write a short `data-frame-attribute-title` describing the interactive — this is read by screen readers.
+
+**One-time WordPress theme setup:** Add these two lines before `</body>` in your theme's `footer.php`:
+```html
+<script defer src="https://unpkg.com/@newswire/frames@1.0.0/dist/frames.umd.js"></script>
+<script>document.addEventListener('DOMContentLoaded', function() { newswireFrames.autoInitFrames(); });</script>
+```
+
+Once this is in place, every `data-frame-src` div on the site will automatically become a responsive embed.
+
+### Fallback: manual iframe embed
+
+If the Frames parent script isn't set up in WordPress yet, use a standard iframe instead:
+
 ```html
 <iframe
   src="https://inman-product.github.io/your-repo-name/"
@@ -212,26 +250,25 @@ Your interactive will be live at:
 ></iframe>
 ```
 
-### Responsive embedding
-Wrap the iframe in a container to maintain aspect ratio:
-```html
-<div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden;">
-  <iframe
-    src="https://inman-product.github.io/your-repo-name/"
-    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
-    title="Description of the interactive"
-    loading="lazy"
-  ></iframe>
-</div>
-```
+The `height` is a fixed pixel value you'll need to adjust — `600` is a starting point, but a tall table might need `1200` and a compact calculator might only need `400`. Preview and adjust until there's no clipping or excess whitespace.
+
+**Don't remove these attributes:**
+- `title` — describes the interactive for screen readers (required for accessibility)
+- `loading="lazy"` — prevents the iframe from slowing down the article before the reader scrolls to it
+- `style="border: none;"` — removes the default border browsers put around iframes
+
+### Adding the embed in WordPress
+
+1. In your post editor, switch from the **Visual** tab to the **Text** tab (top right of the editor area)
+2. Place your cursor where you want the interactive to appear
+3. Paste the embed code (either the `data-frame-src` div or the iframe)
+4. Switch back to **Visual** to confirm it rendered — you'll likely see a gray box or blank space, which is normal. The interactive will display correctly on the live page.
+5. Click **Preview** to see the actual interactive before publishing
 
 ### Tips for embeds
-- Always include a `title` attribute for accessibility
-- Use `loading="lazy"` so the iframe doesn't slow down the article
-- Test the embed in the actual CMS before publishing
-- Consider how the interactive looks at narrow widths — it will inherit the article column width
-
-[TBD — CMS-specific embed instructions for Inman's publishing system]
+- Always preview the published article — the embed may look different from the editor preview
+- Test at phone width (resize your browser to ~375px) to make sure the interactive fits
+- If using the manual iframe and the content appears cut off, increase the `height` value
 
 ---
 

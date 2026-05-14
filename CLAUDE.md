@@ -10,7 +10,7 @@ https://raw.githubusercontent.com/inman-product/brand-standards/main/public/asse
 Fetch this file (via WebFetch or equivalent) when you need to make visual decisions about colors, typography, component styles, or layout. Do not hardcode design tokens from memory — always reference the fetched document.
 
 ### Typography
-- **Body and UI text:** HEX Franklin (variable weight). Load via the font files referenced in DESIGN.md or from the brand CDN.
+- **Body and UI text:** HEX Franklin (variable weight). Load via the font files referenced in the design system or from the brand CDN.
 - **Editorial headlines:** Harriet Display (serif). Use for feature-style headlines and pull quotes.
 - **Do not use** DM Sans, Playfair Display, Source Serif, Inter, or other non-Inman typefaces.
 
@@ -184,9 +184,13 @@ It is generally preferable not to hardcode datasets into code — it makes data 
 - **Everything else:** put data in a `data/` directory as a separate file, loaded via `fetch()`
 - **Prefer CSV for tabular data.** Editors can open, review, and update CSVs in Google Sheets or Excel without touching code. Use Papa Parse to parse:
   ```js
-  const response = await fetch('data/brokerages.csv');
-  const text = await response.text();
-  const { data } = Papa.parse(text, { header: true, dynamicTyping: true });
+  async function loadData() {
+    const response = await fetch('data/brokerages.csv');
+    const text = await response.text();
+    const { data } = Papa.parse(text, { header: true, dynamicTyping: true });
+    return data;
+  }
+  loadData().then(data => { /* build your interactive here */ });
   ```
 - **Use JSON** when the data is nested or hierarchical (e.g., GeoJSON, tree structures)
 - **Use descriptive column names** in CSV files (`company_name`, `transaction_volume`, `year`) — never abbreviate to `n`, `tv`, `y`

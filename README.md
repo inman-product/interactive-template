@@ -37,7 +37,7 @@ claude mcp add chrome-devtools -- npx chrome-devtools-mcp@latest
 
 That's it. The next time you start a Claude Code session, it will be able to launch Chrome, navigate to your interactive, take screenshots, resize the viewport, and run accessibility checks.
 
-**Troubleshooting:** If Chrome fails to launch or connect, see the [Chrome DevTools MCP troubleshooting guide](https://github.com/nicolo-ribaudo/chrome-devtools-mcp/blob/main/docs/troubleshooting.md).
+**Troubleshooting:** If Chrome fails to launch or connect, see the [Chrome DevTools MCP troubleshooting guide](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/troubleshooting.md).
 
 ### What you'll build
 Single-page interactives — maps, charts, calculators, data visualizations — deployed as GitHub Pages sites that get embedded in Inman articles via iframe.
@@ -165,7 +165,7 @@ Your interactive should feel like it belongs on Inman. At minimum:
 A common pattern today is hardcoding all data directly in the JavaScript inside `index.html`. This works for a first draft but makes updates painful — to change a number in a chart, you have to edit HTML and risk breaking something.
 
 **Better approach by dataset size:**
-- **Small datasets** (under ~50 rows): inline in the JavaScript is fine
+- **Small datasets** (under ~20 rows): inline in the JavaScript is fine
 - **Medium datasets**: separate `.json` or `.csv` file in a `data/` directory. This lets you update data without touching code, and makes changes easier to review in a diff.
 - **Large datasets** (hundreds of GeoJSON files, etc.): consider whether all the data is necessary, or if you can pre-aggregate. One repo currently has 400+ individual GeoJSON files — a single combined file would be simpler.
 - **Never commit sensitive or embargoed data** to a public repo
@@ -220,12 +220,14 @@ Every interactive built with this template includes a small script ([Frames](htt
 If the Frames parent script is loaded in your WordPress theme (a one-time setup — see below), embedding is a single line. In the classic editor, switch to the **Text** tab and paste:
 
 ```html
-<div data-frame-src="https://inman-product.github.io/your-repo-name/" data-frame-attribute-title="Description of the interactive"></div>
+<div data-frame-src="https://inman-product.github.io/your-repo-name/" data-frame-attribute-title="Description of the interactive">&nbsp;</div>
 ```
 
 That's it. The iframe is created automatically, and its height adjusts to fit the content. No `height` value to guess.
 
 Replace `your-repo-name` with your actual repo name. For a workbench repo, include the subdirectory: `your-workbench/project-folder/`. Always write a short `data-frame-attribute-title` describing the interactive — this is read by screen readers.
+
+**Important:** Keep the `&nbsp;` inside the div. WordPress's classic editor can strip empty elements — the non-breaking space prevents that. If you find the div is disappearing when you switch between Visual and Text tabs, this is why.
 
 **One-time WordPress theme setup:** Add these two lines before `</body>` in your theme's `footer.php`:
 ```html
@@ -297,7 +299,7 @@ After transfer, update the GitHub Pages URL in any existing article embeds.
 - [ ] Data sources are credited where appropriate
 - [ ] Project lives under `inman-product` (not your personal GitHub account)
 - [ ] GitHub Pages is enabled (see Section 5)
-- [ ] The embed `<iframe>` has a `title` attribute describing the interactive
+- [ ] The embed has a title describing the interactive (either `title` on the iframe or `data-frame-attribute-title` on the Frames div)
 
 **Claude Code handles these, but worth a glance:**
 - [ ] Colors and typography match the Inman brand

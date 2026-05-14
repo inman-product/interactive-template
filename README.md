@@ -12,7 +12,9 @@
   - **macOS:** Open Terminal and type `git` — macOS will prompt you to install it via Command Line Tools. Or install via [Homebrew](https://brew.sh/): `brew install git`
   - **Windows:** Download the installer from [git-scm.com/downloads/win](https://git-scm.com/downloads/win) and run it with the default settings
 
-You won't need to memorize git commands. Claude Code handles cloning, committing, and pushing for you. But git must be installed on your machine for Claude Code to save and publish your work.
+You won't need to learn git or memorize any commands. Claude Code handles all of it — cloning, saving, and publishing — so git just needs to be installed on your machine.
+
+**You're always in control.** Claude Code will never push your work to GitHub without asking you first. You'll see exactly what it wants to push and can say no. Nothing goes public until you approve it.
 
 ### Recommended: Chrome DevTools MCP
 
@@ -97,18 +99,29 @@ Every repo should live in the `inman-product` GitHub organization, not on your p
 
 | File | Purpose |
 |------|---------|
-| `CLAUDE.md` | Instructions Claude Code reads automatically — enforces Inman brand, code quality, accessibility, and deployment conventions. Includes a starter HTML boilerplate and recommended libraries. **Edit the "Project overview" line** to describe your interactive. |
+| `CLAUDE.md` | Instructions Claude Code reads automatically — enforces Inman brand, code quality, accessibility, and deployment conventions. Includes a starter HTML boilerplate and recommended libraries. You shouldn't need to edit this file. |
 | `DESIGN.md` | Pointer to the canonical [Inman design system](https://github.com/inman-product/brand-standards/blob/main/public/assets/downloads/Inman_Design.md), maintained in the `brand-standards` repo. Claude Code fetches it automatically when making visual decisions. |
+| `example/` | A working bar chart interactive you can open in your browser to see what the template produces. Shows the boilerplate, brand fonts/colors, Chart.js, accessibility patterns, and iframe embed setup in action. |
 | `.gitignore` | Prevents system files like `.DS_Store` from being saved to the repo. |
+
+### Getting the repo onto your computer
+
+After creating your repo on GitHub, you need to download (clone) it so Claude Code can work with it locally. Open Claude Code and tell it:
+
+> Clone inman-product/taylor-interactives
+
+(Replace `taylor-interactives` with your actual repo name.) Claude Code will download the repo and open it as your working directory. You only need to do this once per repo — after that, Claude Code remembers where it is.
+
+If you've already cloned the repo and need to open it again later:
+- **Desktop app:** Drag the repo folder into the Claude Code window, or use File → Open Folder
+- **Terminal:** `cd` into the repo folder and run `claude`
 
 ---
 
 ## 3. Working with Claude Code
 
 ### Starting a session
-Open your project in Claude Code **from the repo root** — not from inside a subdirectory. This ensures Claude Code finds the `CLAUDE.md` file that enforces brand standards:
-- **Desktop app:** Open Claude Code, then drag your repo folder (e.g., `taylor-interactives/`, not `taylor-interactives/mortgage-calculator/`) into the window, or use File → Open Folder
-- **Terminal:** `cd` into your repo root and run `claude`
+Open your project in Claude Code **from the repo root** — not from inside a subdirectory. This ensures Claude Code finds the `CLAUDE.md` file that enforces brand standards. You can then tell it which subdirectory to work in.
 
 With `CLAUDE.md` in place, Claude Code will automatically follow Inman's brand guidelines and project conventions. It fetches the latest design system from the `brand-standards` repo when it needs to make visual decisions. You can then tell it which subdirectory to work in.
 
@@ -199,6 +212,10 @@ Your interactive will be live within a minute or two at:
 - **Workbench repo:** `https://inman-product.github.io/your-workbench/project-folder/`
 
 After that, **every push to `main` automatically redeploys.** There is no separate deploy step. For a workbench repo, all subdirectories are served automatically.
+
+### Updating a deployed interactive
+
+To update an interactive that's already live, open it in Claude Code, describe what you want to change, and tell Claude Code to push when you're satisfied with the result. The update will go live within a minute or two. There is no separate deploy step — pushing is deploying.
 
 ### Visibility
 - **Public repos** are required for GitHub Pages on the free plan. This is fine for published interactives — they're meant to be seen.
@@ -308,25 +325,30 @@ After transfer, update the GitHub Pages URL in any existing article embeds.
 
 ---
 
+## 9. Troubleshooting
+
+**The interactive shows a blank page or missing data**
+The most common cause: you opened the HTML file directly (double-clicking it in Finder), which uses the `file://` protocol. Browsers block `fetch()` requests from `file://` URLs for security reasons. Ask Claude Code to start a local server and open the page from `http://localhost:...` instead.
+
+**Fonts look different from the Inman site**
+The starter boilerplate in `CLAUDE.md` includes `@font-face` declarations for HEX Franklin and Harriet Display. If your interactive is missing these (e.g., you started from scratch instead of the boilerplate), the page will fall back to system fonts. Ask Claude Code to add the font declarations from the boilerplate.
+
+**I pushed but the page didn't update**
+First, confirm GitHub Pages is enabled (see Section 5 — this is easy to forget on a new repo). If Pages is enabled, GitHub can take a minute or two to rebuild. Hard-refresh your browser (Cmd+Shift+R on Mac, Ctrl+Shift+R on Windows) to bypass the cache.
+
+**The embed doesn't resize in WordPress**
+The auto-resizing Frames embed requires a parent-side script in your WordPress theme (see Section 6, "One-time WordPress theme setup"). If that script isn't installed yet, use the manual iframe embed as a fallback.
+
+**Claude Code suggests React, Tailwind, or npm**
+This usually means Claude Code didn't load the `CLAUDE.md` file. Make sure you opened the project from the repo root (the folder containing `CLAUDE.md`), not from a subdirectory. If the problem persists, tell Claude Code: "Read CLAUDE.md and follow its technical constraints."
+
+---
+
 ## Appendix: Quick Reference
 
-### Inman brand colors
-| Name | Hex | Use |
-|------|-----|-----|
-| Inman Blue | `#0a84ff` | Links, interactive elements, accents |
-| Inman Dark | `#161a48` | Headers, dark surfaces |
-| Inman Red | `#da3832` | CTAs, alerts, breaking news |
-| Near-Black | `#232323` | Body text |
-| Medium Gray | `#444444` | Secondary text, metadata |
-| Light Gray | `#f3f3f3` | Backgrounds, dividers |
-| Light Blue Wash | `#eff8fb` | Featured/sponsored section backgrounds |
+### Brand guidelines
 
-### Inman typography
-| Font | Use |
-|------|-----|
-| HEX Franklin | UI text, headlines, body copy |
-| Harriet Display | Feature/editorial headlines, pull quotes |
-| Tungsten | Event branding, large-format display (sparingly) |
+Colors, typography, recommended libraries, and the starter HTML boilerplate are all defined in `CLAUDE.md`. Claude Code follows that file automatically. If anything in this README conflicts with `CLAUDE.md`, `CLAUDE.md` is authoritative.
 
 ### Optional: GitHub CLI (`gh`)
 If you're comfortable with the command line, the [GitHub CLI](https://cli.github.com/) lets you create repos, enable Pages, and manage pull requests without leaving the terminal. It's not required — everything it does can be done on github.com — but some editors find it faster.

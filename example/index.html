@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Brokerages by Transaction Sides — Inman</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+  <style>
+    @font-face {
+      font-display: swap;
+      font-family: 'HEX Franklin Variable';
+      font-style: normal;
+      font-weight: 1 1000;
+      src: url('https://assets.inman.com/files/fonts/hex-franklin-v0.2-variable.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-display: swap;
+      font-family: 'Harriet Display';
+      font-style: normal;
+      font-weight: 400;
+      src: url('https://fastly-cloud.typenetwork.com/projects/5223/1d95_424e_baa6e6f83f_6869.woff2?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff2'),
+           url('https://fastly-cloud.typenetwork.com/projects/5223/1d95_424e_baa6e6f83f_6869.woff?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff');
+    }
+
+    @font-face {
+      font-display: swap;
+      font-family: 'Harriet Display';
+      font-style: normal;
+      font-weight: 600;
+      src: url('https://fastly-cloud.typenetwork.com/projects/5223/1d93_4249_baa6e6f83f_6863.woff2?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff2'),
+           url('https://fastly-cloud.typenetwork.com/projects/5223/1d93_4249_baa6e6f83f_6863.woff?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff');
+    }
+
+    @font-face {
+      font-display: swap;
+      font-family: 'Harriet Display';
+      font-style: italic;
+      font-weight: 700;
+      src: url('https://fastly-cloud.typenetwork.com/projects/5223/1d9b_4248_baa6e6f83f_6864.woff2?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff2'),
+           url('https://fastly-cloud.typenetwork.com/projects/5223/1d9b_4248_baa6e6f83f_6864.woff?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff');
+    }
+
+    :root {
+      --inman-blue: #0a84ff;
+      --inman-dark: #161a48;
+      --inman-red: #da3832;
+      --text-primary: #232323;
+      --text-secondary: #444444;
+      --bg-light: #f3f3f3;
+      --surface: #ffffff;
+      --border: #d3d3d3;
+      --light-blue-wash: #eff8fb;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'HEX Franklin Variable', system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      background: var(--surface);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 970px; margin: 0 auto; padding: 2rem 1rem; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    h1 {
+      font-family: 'Harriet Display', Georgia, serif;
+      font-weight: 600;
+      font-size: 2rem;
+      color: var(--inman-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      max-height: 500px;
+    }
+
+    .source-note {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Top Brokerages by Transaction Sides</h1>
+    <p class="subtitle">2024 full year | Source: Sample data for demonstration</p>
+
+    <div class="sr-only">
+      Horizontal bar chart showing the top 8 brokerages by transaction sides in 2024.
+      HomeServices of America leads with 345,000, followed by Keller Williams at 312,000,
+      RE/MAX at 278,000, Coldwell Banker at 254,000, eXp Realty at 231,000,
+      Compass at 198,000, Century 21 at 176,000, and Sotheby's at 142,000.
+    </div>
+
+    <div class="chart-wrapper">
+      <canvas id="brokerage-chart"></canvas>
+    </div>
+
+    <p class="source-note">
+      <strong>About this data:</strong> These are sample numbers for demonstration purposes only.
+      They do not reflect actual transaction volumes.
+    </p>
+  </main>
+
+  <script defer src="https://unpkg.com/@newswire/frames@1.0.0/dist/frames.umd.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      newswireFrames.initFrame();
+
+      const brokerages = [
+        { name: "HomeServices of America", sides: 345000 },
+        { name: "Keller Williams", sides: 312000 },
+        { name: "RE/MAX", sides: 278000 },
+        { name: "Coldwell Banker", sides: 254000 },
+        { name: "eXp Realty", sides: 231000 },
+        { name: "Compass", sides: 198000 },
+        { name: "Century 21", sides: 176000 },
+        { name: "Sotheby's Int'l Realty", sides: 142000 }
+      ];
+
+      const ctx = document.getElementById('brokerage-chart');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: brokerages.map(function(b) { return b.name; }),
+          datasets: [{
+            label: 'Transaction sides (thousands)',
+            data: brokerages.map(function(b) { return b.sides / 1000; }),
+            backgroundColor: getComputedStyle(document.documentElement)
+              .getPropertyValue('--inman-blue').trim(),
+            borderRadius: 2
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? false
+            : { duration: 600 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.parsed.x.toLocaleString() + 'K sides';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#f3f3f3' },
+              ticks: {
+                callback: function(value) { return value + 'K'; },
+                font: { family: "'HEX Franklin Variable', system-ui, sans-serif" }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: {
+                  family: "'HEX Franklin Variable', system-ui, sans-serif",
+                  size: 13
+                }
+              }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # CLAUDE.md — Inman Interactive
 
-## Project overview
-<!-- Replace this line with one sentence describing your interactive and its purpose -->
+## Example
+The `example/` directory contains a working bar chart interactive that demonstrates the starter boilerplate, design tokens, Chart.js integration, accessibility patterns, and Frames embed setup. Reference it when starting a new interactive.
 
 ## Design system
 The canonical Inman design system is maintained at:
@@ -10,8 +10,8 @@ https://raw.githubusercontent.com/inman-product/brand-standards/main/public/asse
 Fetch this file (via WebFetch or equivalent) when you need to make visual decisions about colors, typography, component styles, or layout. Do not hardcode design tokens from memory — always reference the fetched document.
 
 ### Typography
-- **Body and UI text:** HEX Franklin (variable weight). Load via the font files referenced in the design system or from the brand CDN.
-- **Editorial headlines:** Harriet Display (serif). Use for feature-style headlines and pull quotes.
+- **Body and UI text:** HEX Franklin Variable. Loaded via `@font-face` in the starter boilerplate — no additional setup needed.
+- **Editorial headlines:** Harriet Display (serif, weights 400/600/700italic). Loaded via `@font-face` in the starter boilerplate. Use for feature-style headlines and pull quotes.
 - **Do not use** DM Sans, Playfair Display, Source Serif, Inter, or other non-Inman typefaces.
 
 ### Colors
@@ -44,11 +44,11 @@ Only add a library when the task genuinely requires it. Load from CDN — never 
 | Need | Library | CDN |
 |------|---------|-----|
 | Maps (tile-based) | Leaflet | `https://unpkg.com/leaflet@1.9.4/dist/leaflet.js` + `leaflet.css` |
-| Charts | Chart.js | `https://cdn.jsdelivr.net/npm/chart.js` |
-| Complex data viz / choropleths | D3.js | `https://cdn.jsdelivr.net/npm/d3@7` |
-| Geographic data (with D3) | TopoJSON | `https://cdn.jsdelivr.net/npm/topojson-client@3` |
-| Searchable dropdowns | Choices.js | `https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js` + `choices.min.css` |
-| CSV parsing | Papa Parse | `https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js` |
+| Charts | Chart.js | `https://cdn.jsdelivr.net/npm/chart.js@4.4.7` |
+| Complex data viz / choropleths | D3.js | `https://cdn.jsdelivr.net/npm/d3@7.9.0` |
+| Geographic data (with D3) | TopoJSON | `https://cdn.jsdelivr.net/npm/topojson-client@3.1.0` |
+| Searchable dropdowns | Choices.js | `https://cdn.jsdelivr.net/npm/choices.js@11.0.3/public/assets/scripts/choices.min.js` + `choices.min.css` |
+| CSV parsing | Papa Parse | `https://cdn.jsdelivr.net/npm/papaparse@5.5.2/papaparse.min.js` |
 | Responsive iframe embedding | Frames | `https://unpkg.com/@newswire/frames@1.0.0/dist/frames.umd.js` |
 | Scrollytelling | None — use the browser's `IntersectionObserver` API |
 
@@ -64,6 +64,41 @@ Every interactive should start with this boilerplate:
   <title>[Interactive Title] — Inman</title>
   <!-- CDN libraries go here (see table above) — always use the defer attribute -->
   <style>
+    @font-face {
+      font-display: swap;
+      font-family: 'HEX Franklin Variable';
+      font-style: normal;
+      font-weight: 1 1000;
+      src: url('https://assets.inman.com/files/fonts/hex-franklin-v0.2-variable.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-display: swap;
+      font-family: 'Harriet Display';
+      font-style: normal;
+      font-weight: 400;
+      src: url('https://fastly-cloud.typenetwork.com/projects/5223/1d95_424e_baa6e6f83f_6869.woff2?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff2'),
+           url('https://fastly-cloud.typenetwork.com/projects/5223/1d95_424e_baa6e6f83f_6869.woff?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff');
+    }
+
+    @font-face {
+      font-display: swap;
+      font-family: 'Harriet Display';
+      font-style: normal;
+      font-weight: 600;
+      src: url('https://fastly-cloud.typenetwork.com/projects/5223/1d93_4249_baa6e6f83f_6863.woff2?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff2'),
+           url('https://fastly-cloud.typenetwork.com/projects/5223/1d93_4249_baa6e6f83f_6863.woff?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff');
+    }
+
+    @font-face {
+      font-display: swap;
+      font-family: 'Harriet Display';
+      font-style: italic;
+      font-weight: 700;
+      src: url('https://fastly-cloud.typenetwork.com/projects/5223/1d9b_4248_baa6e6f83f_6864.woff2?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff2'),
+           url('https://fastly-cloud.typenetwork.com/projects/5223/1d9b_4248_baa6e6f83f_6864.woff?ddc0ee1b29f22d0bf691ca97fc73962a4cad3c8e') format('woff');
+    }
+
     :root {
       --inman-blue: #0a84ff;
       --inman-dark: #161a48;
@@ -79,7 +114,7 @@ Every interactive should start with this boilerplate:
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'HEX Franklin', system-ui, -apple-system, sans-serif;
+      font-family: 'HEX Franklin Variable', system-ui, -apple-system, sans-serif;
       color: var(--text-primary);
       background: var(--surface);
       line-height: 1.6;
@@ -132,6 +167,9 @@ Keep this brief — a few sentences or a short bullet list. Wait for approval be
 
 ### 3. Build
 Write the interactive following the technical constraints and code quality standards below.
+
+### Previewing locally
+If the interactive loads data via `fetch()`, it must be served over HTTP — opening `index.html` as a `file://` URL will fail silently. Before previewing or testing, start a local server from the project directory using whatever is available: `python3 -m http.server`, `npx serve`, or similar. Keep it running for the duration of the session.
 
 ### 4. Self-review
 Before declaring the work done, check your own output against this list:
@@ -220,6 +258,8 @@ These are requirements, not suggestions:
 - This project deploys via GitHub Pages from the `main` branch, root directory
 - Every push to `main` is a deploy — ensure `main` is always in a working state
 - The live URL will be `https://inman-product.github.io/<repo-name>/`
+- **Never push to remote without explicit user permission.** Always describe what you're about to push and wait for confirmation. These are public repos — pushing means publishing.
+- **Never force-push.** If there's a conflict, explain the situation and let the user decide.
 
 ## Source attribution
 Include a methodology note or data source credit within the interactive when the data comes from an external source. This can be a small footer line or an expandable "About this data" section.
